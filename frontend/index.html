@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>URLGuard — Phishing &amp; Malicious URL Detector</title>
+<meta name="description" content="Real-time phishing and malicious URL detection powered by machine learning." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a href="/" class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-word">URLGuard</span>
+    </a>
+    <nav class="topnav">
+      <a href="#scanner">Scanner</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#dashboard">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO / SCANNER ============ -->
+  <section class="hero shell" id="scanner">
+    <div class="hero-copy">
+      <h1>Check any link<br>before you click it.</h1>
+      <p class="hero-sub">
+        URLGuard extracts 31 lexical, structural and behavioral signals from a URL
+        and runs them through a model trained on 179,000+ labeled links to flag
+        phishing and malicious destinations in real time — no blacklist lookup required.
+      </p>
+    </div>
+
+    <div class="scan-panel">
+      <form id="scan-form" class="scan-form" autocomplete="off">
+        <label for="url-input" class="sr-only">URL to scan</label>
+        <input
+          id="url-input"
+          name="url"
+          type="text"
+          inputmode="url"
+          placeholder="paste a url to scan — e.g. https://example.com/login"
+          required
+        />
+        <button type="submit" id="scan-btn">
+          <span class="btn-label">Scan</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div class="waveform-wrap">
+        <canvas id="waveform" width="900" height="90" aria-hidden="true"></canvas>
+      </div>
+
+      <p class="scan-hint" id="scan-hint">Try a real link, or one of these:</p>
+      <div class="sample-chips" id="sample-chips">
+        <button type="button" class="chip" data-url="https://www.wikipedia.org">wikipedia.org</button>
+        <button type="button" class="chip" data-url="http://paypal-secure-login.verify-account.tk/signin">paypal-secure-login.verify-account.tk</button>
+        <button type="button" class="chip" data-url="http://192.168.10.5/wp-login.php">192.168.10.5/wp-login.php</button>
+        <button type="button" class="chip" data-url="bit.ly/3xYzA1">bit.ly/3xYzA1</button>
+      </div>
+    </div>
+
+    <!-- Result panel, hidden until a scan completes -->
+    <div class="result-panel" id="result-panel" hidden>
+      <div class="result-top">
+        <div class="verdict-badge" id="verdict-badge">
+          <span class="verdict-label" id="verdict-label">—</span>
+          <span class="verdict-pct" id="verdict-pct">—</span>
+        </div>
+        <div class="result-meta">
+          <div class="result-url" id="result-url">—</div>
+          <div class="result-sub">
+            <span id="result-model">—</span>
+            <span class="dot-sep">·</span>
+            <span id="result-time">—</span>
+            <span class="dot-sep" id="cache-sep" hidden>·</span>
+            <span id="result-cache" hidden>served from cache</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-why">
+        <h3>Why we flagged this</h3>
+        <ul id="feature-list" class="feature-list"></ul>
+      </div>
+    </div>
+
+    <p class="scan-error" id="scan-error" role="alert" hidden></p>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="how shell" id="how-it-works">
+    <h2>What the model is reading</h2>
+    <p class="section-sub">
+      Every scan runs the same 31-feature extractor used to train the model — nothing
+      is looked up over the network, so a result comes back in milliseconds.
+    </p>
+
+    <div class="feature-groups">
+      <div class="feature-group">
+        <span class="group-index">01</span>
+        <h3>Lexical</h3>
+        <p>Length, character ratios, entropy, punctuation density — how the URL string itself is built.</p>
+        <code>url_length · digit_ratio · entropy · special_char_count</code>
+      </div>
+      <div class="feature-group">
+        <span class="group-index">02</span>
+        <h3>Structural</h3>
+        <p>Subdomains, path depth, query parameters, TLD shape — how the URL is organized.</p>
+        <code>subdomain_count · path_depth · tld_length</code>
+      </div>
+      <div class="feature-group">
+        <span class="group-index">03</span>
+        <h3>Behavioral</h3>
+        <p>Known shortener services, raw IP hosts, brand names in the wrong place.</p>
+        <code>has_ip_host · is_shortener · brand_in_subdomain_or_path</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="dashboard shell" id="dashboard">
+    <h2>Detection activity</h2>
+
+    <div class="stat-row" id="stat-row">
+      <div class="stat-tile">
+        <span class="stat-value" id="stat-total">—</span>
+        <span class="stat-label">total scans</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value" id="stat-rate">—</span>
+        <span class="stat-label">cache hit rate</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value" id="stat-model">—</span>
+        <span class="stat-label">active model</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value" id="stat-latency">—</span>
+        <span class="stat-label">avg. response</span>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <h3>Verdict breakdown</h3>
+        <div id="verdict-bar" class="verdict-bar"></div>
+        <div class="verdict-legend" id="verdict-legend"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Top risk signals</h3>
+        <ul class="risk-list" id="risk-list"></ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Recent scans</h3>
+      </div>
+      <div class="table-wrap">
+        <table class="history-table" id="history-table">
+          <thead>
+            <tr><th>URL</th><th>Verdict</th><th>Confidence</th><th>Scanned</th></tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="4" class="empty-row">No scans yet — run one above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Model comparison</h3>
+      <p class="section-sub">
+        Candidates trained on the same feature set; the deployed model was chosen for the
+        best balance of F1 and end-to-end latency (prediction + explanation), not accuracy alone.
+      </p>
+      <div class="table-wrap">
+        <table class="model-table" id="model-table">
+          <thead>
+            <tr><th>Model</th><th>Accuracy</th><th>F1</th><th>ROC-AUC</th><th>Predict</th><th>Explain</th></tr>
+          </thead>
+          <tbody id="model-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <span>URLGuard — malicious &amp; phishing URL detection, built on scikit-learn / XGBoost + FastAPI.</span>
+    <span class="footer-note">Dataset: PhishTank-style labeled URLs + Tranco-style legitimate domains. Educational project.</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

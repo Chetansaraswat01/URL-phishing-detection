@@ -1,0 +1,85 @@
+{
+  "comparison": {
+    "LogisticRegression": {
+      "accuracy": 0.7796,
+      "precision": 0.6825,
+      "recall": 0.7569,
+      "f1": 0.7178,
+      "roc_auc": 0.8685,
+      "confusion_matrix": [
+        [
+          17925,
+          4680
+        ],
+        [
+          3231,
+          10059
+        ]
+      ],
+      "train_time_sec": 10.28,
+      "predict_latency_ms": 0.62,
+      "shap_latency_ms": null
+    },
+    "RandomForest": {
+      "accuracy": 0.9127,
+      "precision": 0.8683,
+      "recall": 0.9009,
+      "f1": 0.8843,
+      "roc_auc": 0.9701,
+      "confusion_matrix": [
+        [
+          20789,
+          1816
+        ],
+        [
+          1317,
+          11973
+        ]
+      ],
+      "train_time_sec": 15.41,
+      "predict_latency_ms": 35.152,
+      "shap_latency_ms": 804.991
+    },
+    "GradientBoosting": {
+      "accuracy": 0.888,
+      "precision": 0.8842,
+      "recall": 0.8027,
+      "f1": 0.8415,
+      "roc_auc": 0.9532,
+      "confusion_matrix": [
+        [
+          21208,
+          1397
+        ],
+        [
+          2622,
+          10668
+        ]
+      ],
+      "train_time_sec": 38.66,
+      "predict_latency_ms": 0.782,
+      "shap_latency_ms": 0.22
+    },
+    "XGBoost": {
+      "accuracy": 0.9146,
+      "precision": 0.8992,
+      "recall": 0.8665,
+      "f1": 0.8826,
+      "roc_auc": 0.9707,
+      "confusion_matrix": [
+        [
+          21314,
+          1291
+        ],
+        [
+          1774,
+          11516
+        ]
+      ],
+      "train_time_sec": 2.14,
+      "predict_latency_ms": 3.794,
+      "shap_latency_ms": 8.913
+    }
+  },
+  "selected_model": "XGBoost"
+}
